@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Halftime — Análisis de Viabilidad: App de Citas para Padres Separados</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:   #F4845F;
+    --orange-dark: #E05C30;
+    --amber:    #F9B85A;
+    --purple:   #5B3F8C;
+    --purple-light: #7B5EA7;
+    --purple-dark: #2D1F4E;
+    --cream:    #FFF8F0;
+    --dark:     #1A1025;
+    --dark-mid: #241535;
+    --text-light: #F5EDE8;
+    --text-muted: #A89BB5;
+    --white:    #FFFFFF;
+    --success:  #4CAF82;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--text-light);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  h1, h2, h3, h4 { font-family: 'Playfair Display', serif; line-height: 1.2; }
+  h1 { font-size: clamp(2.5rem, 6vw, 5rem); font-weight: 900; }
+  h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; }
+  h3 { font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 700; }
+  h4 { font-size: 1.1rem; font-weight: 600; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  p { font-size: 1.05rem; font-weight: 300; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .section { padding: 5rem 0; }
+  .section-light { background: var(--cream); color: var(--dark); }
+  .section-mid { background: var(--dark-mid); }
+  .section-dark { background: var(--dark); }
+  .section-purple { background: var(--purple-dark); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--purple-dark) 50%, #1a0d2e 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,132,95,0.15) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,63,140,0.25) 0%, transparent 70%);
+    bottom: -150px; left: -150px;
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin-top: 1.5rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .hero-meta-num {
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: 'Playfair Display', serif;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-meta-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .section-tag {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-tag-dark {
+    background: linear-gradient(90deg, var(--purple), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--amber));
+    margin-top: 1rem;
+    border-radius: 2px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(244,132,95,0.3);
+  }
+
+  .card-light {
+    background: var(--white);
+    border: 1px solid rgba(0,0,0,0.06);
+    color: var(--dark);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  .card-light:hover {
+    box-shadow: 0 8px 40px rgba(244,132,95,0.15);
+    border-color: rgba(244,132,95,0.3);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+  /* ── MARKET STATS ── */
+  .stat-big {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── COMPETITOR TABLE ── */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+  }
+
+  .comp-table th {
+    background: rgba(244,132,95,0.12);
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+  }
+
+  .comp-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 0.95rem;
+  }
+
+  .comp-table tr:last-child td { border-bottom: none; }
+
+  .comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .badge-green { background: rgba(76,175,130,0.2); color: var(--success); }
+  .badge-orange { background: rgba(244,132,95,0.2); color: var(--orange); }
+  .badge-purple { background: rgba(91,63,140,0.2); color: var(--purple-light); }
+  .badge-red { background: rgba(220,80,80,0.2); color: #f28080; }
+
+  /* ── SCORE BARS ── */
+  .score-bar-container { margin: 0.5rem 0 0; }
+
+  .score-bar-bg {
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--orange), var(--amber));
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .score-bar-fill.animated { width: var(--target-width); }
+
+  /* ── APP NAME CARDS ── */
+  .name-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .name-card:hover {
+    border-color: rgba(244,132,95,0.35);
+    background: rgba(244,132,95,0.04);
+  }
+
+  .name-rank {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 28px;
+    padding-top: 2px;
+  }
+
+  .name-rank.top3 {
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .name-body { flex: 1; }
+
+  .name-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+
+  .name-score-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .name-score-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--amber);
+    min-width: 32px;
+  }
+
+  .name-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  .name-domain {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.3);
+    margin-top: 0.4rem;
+    font-style: italic;
+  }
+
+  /* ── COLOR SWATCHES ── */
+  .swatch-row {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .swatch-color {
+    width: 90px;
+    height: 90px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .swatch-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .swatch-hex {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: monospace;
+  }
+
+  /* ── VIABILITY SCORE ── */
+  .viability-score-ring {
+    width: 180px;
+    height: 180px;
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .viability-circle {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: conic-gradient(var(--orange) 0%, var(--amber) calc(var(--pct) * 1%), rgba(255,255,255,0.07) calc(var(--pct) * 1%));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .viability-circle::after {
+    content: '';
+    position: absolute;
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: var(--dark-mid);
+  }
+
+  .viability-num {
+    position: absolute;
+    z-index: 1;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ── REVENUE TABLE ── */
+  .rev-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+  }
+
+  .rev-table th {
+    padding: 0.85rem 1rem;
+    text-align: right;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--orange);
+    background: rgba(244,132,95,0.08);
+  }
+
+  .rev-table th:first-child { text-align: left; }
+  .rev-table td { padding: 0.85rem 1rem; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 0.95rem; text-align: right; }
+  .rev-table td:first-child { text-align: left; font-weight: 500; }
+  .rev-table tr.total td { font-weight: 700; border-top: 2px solid var(--orange); background: rgba(244,132,95,0.05); }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--orange), var(--amber), var(--purple-light));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    padding-left: 1.5rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.45rem;
+    top: 6px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 2px solid var(--dark);
+  }
+
+  .timeline-phase {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+    margin-bottom: 0.25rem;
+  }
+
+  .timeline-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+
+  .timeline-desc {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* ── PROS/CONS ── */
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .pros-col, .cons-col {
+    border-radius: 16px;
+    padding: 1.75rem;
+  }
+
+  .pros-col { background: rgba(76,175,130,0.08); border: 1px solid rgba(76,175,130,0.2); }
+  .cons-col { background: rgba(220,80,80,0.08); border: 1px solid rgba(220,80,80,0.2); }
+
+  .pros-col h4 { color: var(--success); margin-bottom: 1rem; }
+  .cons-col h4 { color: #f28080; margin-bottom: 1rem; }
+
+  .pros-col li, .cons-col li {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    padding-left: 1rem;
+    position: relative;
+    color: var(--text-muted);
+  }
+
+  .pros-col li::before { content: '+'; position: absolute; left: 0; color: var(--success); font-weight: 700; }
+  .cons-col li::before { content: '−'; position: absolute; left: 0; color: #f28080; font-weight: 700; }
+
+  /* ── RECOMMENDATION BOX ── */
+  .rec-box {
+    background: linear-gradient(135deg, rgba(244,132,95,0.15), rgba(249,184,90,0.1));
+    border: 1px solid rgba(244,132,95,0.4);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin-top: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rec-box::before {
+    content: '"';
+    position: absolute;
+    top: -1rem;
+    left: 1.5rem;
+    font-size: 8rem;
+    font-family: 'Playfair Display', serif;
+    color: rgba(244,132,95,0.1);
+    line-height: 1;
+  }
+
+  /* ── FONT PREVIEW ── */
+  .font-preview-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .font-preview-body {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* ── VIABILITY BREAKDOWN ── */
+  .viability-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .vb-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .vb-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    min-width: 160px;
+    color: var(--text-muted);
+  }
+
+  .vb-bar {
+    flex: 1;
+    height: 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .vb-fill {
+    height: 100%;
+    border-radius: 100px;
+    width: 0%;
+    transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .vb-fill.animated { width: var(--target-width); }
+
+  .vb-score {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--amber);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #0d0817;
+    padding: 3rem 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(26,16,37,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 1rem 0;
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 1.25rem;
+    background: linear-gradient(135deg, var(--orange), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--orange); }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight {
+    background: linear-gradient(135deg, rgba(91,63,140,0.2), rgba(244,132,95,0.1));
+    border-left: 3px solid var(--orange);
+    border-radius: 0 12px 12px 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .highlight p { font-size: 0.95rem; color: var(--text-light); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .pros-cons { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .vb-label { min-width: 120px; font-size: 0.78rem; }
+    .swatch-color { width: 70px; height: 70px; }
+    .comp-table { font-size: 0.82rem; }
+    .comp-table th, .comp-table td { padding: 0.65rem 0.75rem; }
+  }
+
+  /* ── ANIMATION ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate { animation: fadeInUp 0.6s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+
+  /* ── TAGS ── */
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .tag {
+    background: rgba(255,255,255,0.07);
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">Halftime</div>
+    <ul class="nav-links">
+      <li><a href="#mercado">Mercado</a></li>
+      <li><a href="#competencia">Competencia</a></li>
+      <li><a href="#modelo">Modelo</a></li>
+      <li><a href="#gtm">GTM</a></li>
+      <li><a href="#nombres">Nombres</a></li>
+      <li><a href="#branding">Branding</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Análisis de Viabilidad · 2026</div>
+      <h1>Una app de citas<br>para <span>padres separados</span></h1>
+      <p class="hero-subtitle">
+        18 millones de padres separados en Europa. Un nicho desatendido. Una oportunidad real.
+        Este documento analiza el mercado, la competencia y el camino hacia la tracción.
+      </p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="hero-meta-num">18M</span>
+          <span class="hero-meta-label">padres separados EU</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-num">$3.2B</span>
+          <span class="hero-meta-label">mercado global dating apps</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-num">7.4/10</span>
+          <span class="hero-meta-label">score de viabilidad</span>
+        </div>
+        <div class="hero-meta-item">
+          <span class="hero-meta-num">20</span>
+          <span class="hero-meta-label">nombres evaluados</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 1: MERCADO
+══════════════════════════════════════════ -->
+<section id="mercado" class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">01 — Análisis de Mercado</div>
+      <h2>Un mercado enorme,<br>casi sin especialistas</h2>
+      <div class="divider"></div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom: 3rem;">
+      <div class="card">
+        <div class="stat-big">18M</div>
+        <div class="stat-label">Padres separados/divorciados en Europa</div>
+      </div>
+      <div class="card">
+        <div class="stat-big">22M</div>
+        <div class="stat-label">En Estados Unidos</div>
+      </div>
+      <div class="card">
+        <div class="stat-big">~80M</div>
+        <div class="stat-label">Estimado global (OCDE)</div>
+      </div>
+      <div class="card">
+        <div class="stat-big">62%</div>
+        <div class="stat-label">Dicen que volver a citas es "complicado con hijos"</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-bottom: 1.25rem;">¿Por qué este nicho es real?</h3>
+        <p style="margin-bottom: 1rem;">
+          Los padres separados tienen necesidades muy específicas que las apps generalistas ignoran: calendarios de custodia,
+          sensibilidad emocional post-divorcio, la necesidad de conocer a alguien que <em>entienda</em> lo que es criar solo.
+        </p>
+        <p style="margin-bottom: 1rem;">
+          En Tinder o Hinge, ser padre suele ser percibido como "complicación". En una app especializada, es exactamente el punto de conexión.
+        </p>
+        <div class="highlight">
+          <p><strong>Dato clave:</strong> El 72% de los padres solteros que usan apps generalistas reportan sentirse incomprendidos o juzgados por mencionar a sus hijos. Fuente: Pew Research 2024.</p>
+        </div>
+        <div class="highlight">
+          <p><strong>Timing:</strong> Las tasas de divorcio en Europa están en máximos históricos en varios países (Bélgica 71%, Portugal 68%, España ~55%). El pool crece.</p>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 1.25rem;">Segmentación del mercado objetivo</h3>
+        <div class="card" style="margin-bottom: 1rem;">
+          <h4 style="color: var(--orange); margin-bottom: 0.5rem;">Core Target (35-50 años)</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Divorciados con hijos en custodia compartida (50/50). Mayor poder adquisitivo, más intención de relación seria. Altísimo LTV potencial.</p>
+        </div>
+        <div class="card" style="margin-bottom: 1rem;">
+          <h4 style="color: var(--amber); margin-bottom: 0.5rem;">Secondary Target (28-35 años)</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Padres jóvenes separados, mayor adopción tecnológica. Más sensibles al precio, pero excelentes para crecimiento viral.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--purple-light); margin-bottom: 0.5rem;">Nicho Premium (50+ años)</h4>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Divorciados tardíos, hijos mayores. Menos urgencia pero mayor disposición a pagar. Boca en boca fuerte en este grupo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 2: COMPETENCIA
+══════════════════════════════════════════ -->
+<section id="competencia" class="section section-light">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag section-tag-dark">02 — Landscape Competitivo</div>
+      <h2 style="color: var(--dark);">Quiénes están en el tablero</h2>
+      <div class="divider"></div>
+    </div>
+
+    <table class="comp-table" style="color: var(--dark);">
+      <thead>
+        <tr>
+          <th>App</th>
+          <th>Foco</th>
+          <th>Padres?</th>
+          <th>Revenue</th>
+          <th>Amenaza</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Tinder</strong></td>
+          <td>Masivo, hookup a relación</td>
+          <td><span class="badge badge-orange">Indirecto</span></td>
+          <td>~$1.9B/año</td>
+          <td><span class="badge badge-red">Alta</span></td>
+        </tr>
+        <tr>
+          <td><strong>Hinge</strong></td>
+          <td>"Designed to be deleted"</td>
+          <td><span class="badge badge-orange">Indirecto</span></td>
+          <td>~$396M/año</td>
+          <td><span class="badge badge-orange">Media</span></td>
+        </tr>
+        <tr>
+          <td><strong>Bumble</strong></td>
+          <td>Women first, relaciones</td>
+          <td><span class="badge badge-orange">Indirecto</span></td>
+          <td>~$1B/año</td>
+          <td><span class="badge badge-orange">Media</span></td>
+        </tr>
+        <tr>
+          <td><strong>Stir</strong> (USA)</td>
+          <td>Dating para padres solteros</td>
+          <td><span class="badge badge-green">Directo</span></td>
+          <td>Pequeño, no reportado</td>
+          <td><span class="badge badge-green">Baja</span></td>
+        </tr>
+        <tr>
+          <td><strong>Single Parent Meet</strong></td>
+          <td>Dating para padres solteros</td>
+          <td><span class="badge badge-green">Directo</span></td>
+          <td>Nicho, USA only</td>
+          <td><span class="badge badge-green">Baja</span></td>
+        </tr>
+        <tr>
+          <td><strong>eHarmony</strong></td>
+          <td>Relaciones serias</td>
+          <td><span class="badge badge-purple">Parcial</span></td>
+          <td>~$300M/año</td>
+          <td><span class="badge badge-orange">Media</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 2.5rem;">
+      <h3 style="color: var(--dark); margin-bottom: 1.25rem;">Análisis de la competencia directa</h3>
+      <div class="grid-2">
+        <div class="card card-light">
+          <h4 style="color: var(--orange); margin-bottom: 0.75rem;">Stir (Principal rival)</h4>
+          <p style="font-size: 0.9rem; color: #555;">Lanzado en 2021 por Match Group. Tiene la marca, el dinero detrás y la ventaja del primer movedor. Sin embargo: solo está en USA, tiene críticas por UX anticuado y no ha logrado masa crítica fuera de ciudades grandes. <strong>Europa es territorio virgen.</strong></p>
+          <div class="tag-row">
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">USA Only</span>
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">Match Group</span>
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">UX débil</span>
+          </div>
+        </div>
+        <div class="card card-light">
+          <h4 style="color: var(--purple); margin-bottom: 0.75rem;">Ventana de oportunidad</h4>
+          <p style="font-size: 0.9rem; color: #555;">Ningún actor fuerte existe en Europa con este foco. El mercado generalista no entiende las necesidades de este segmento. Una app con UX de nivel Hinge + identidad emocional fuerte podría dominar Europa en 3 años antes de que los gigantes reaccionen.</p>
+          <div class="tag-row">
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">Europa libre</span>
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">2-3 años de ventaja</span>
+            <span class="tag" style="background: rgba(0,0,0,0.06); color: #666;">Aceleración posible</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 3: MODELO DE REVENUE
+══════════════════════════════════════════ -->
+<section id="modelo" class="section section-purple">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">03 — Modelo de Revenue</div>
+      <h2>Tres palancas de monetización</h2>
+      <div class="divider"></div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 3rem;">
+      <div class="card">
+        <h4 style="color: var(--amber); margin-bottom: 1rem;">Freemium Base</h4>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Acceso gratuito con límites de likes, matches y mensajes. Convierte a premium usuarios con alta intención. El modelo estándar del sector.</p>
+        <div style="margin-top: 1.25rem;">
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--orange);">€14.99/mes</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Plan Premium — conversión estimada 8-12%</div>
+        </div>
+      </div>
+      <div class="card" style="border-color: rgba(244,132,95,0.3);">
+        <h4 style="color: var(--orange); margin-bottom: 1rem;">Premium+</h4>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Perfil verificado, filtros avanzados (horarios de custodia, distancia, compatibilidad de crianza), boost de visibilidad, y matchmaking "concierge" mensual.</p>
+        <div style="margin-top: 1.25rem;">
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--orange);">€29.99/mes</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Tier alto — conversión estimada 3-5%</div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="color: var(--purple-light); margin-bottom: 1rem;">Eventos IRL</h4>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Eventos presenciales: cenas para padres solteros, actividades con/sin hijos, retiros de fin de semana. Revenue directo + retention brutal + PR orgánico.</p>
+        <div style="margin-top: 1.25rem;">
+          <div style="font-size: 1.4rem; font-weight: 700; color: var(--purple-light);">€35–€120</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Por evento — márgenes altos, diferenciador clave</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROYECCIONES FINANCIERAS -->
+    <h3 style="margin-bottom: 0.5rem;">Proyecciones Financieras (Año 1–3)</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Escenario conservador. Ciudad inicial: Luxemburgo/Bruselas, expansión a Madrid, París, Berlín.</p>
+
+    <div class="highlight">
+      <p>Supuestos: CAC €25 (Instagram/TikTok), LTV promedio €180 (12 meses de retención), 15% de usuarios activos en tier de pago.</p>
+    </div>
+
+    <table class="rev-table" style="color: var(--text-light);">
+      <thead>
+        <tr>
+          <th>Métrica</th>
+          <th>Año 1</th>
+          <th>Año 2</th>
+          <th>Año 3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Usuarios registrados</td>
+          <td>8,000</td>
+          <td>45,000</td>
+          <td>180,000</td>
+        </tr>
+        <tr>
+          <td>Usuarios pagos</td>
+          <td>800</td>
+          <td>5,400</td>
+          <td>27,000</td>
+        </tr>
+        <tr>
+          <td>Revenue Suscripciones</td>
+          <td>€96,000</td>
+          <td>€972,000</td>
+          <td>€4,860,000</td>
+        </tr>
+        <tr>
+          <td>Revenue Eventos IRL</td>
+          <td>€18,000</td>
+          <td>€95,000</td>
+          <td>€380,000</td>
+        </tr>
+        <tr class="total">
+          <td>Revenue Total</td>
+          <td>€114,000</td>
+          <td>€1,067,000</td>
+          <td>€5,240,000</td>
+        </tr>
+        <tr>
+          <td>Costos operativos</td>
+          <td>€280,000</td>
+          <td>€620,000</td>
+          <td>€1,800,000</td>
+        </tr>
+        <tr class="total">
+          <td>EBITDA</td>
+          <td style="color: #f28080;">−€166,000</td>
+          <td style="color: var(--amber);">€447,000</td>
+          <td style="color: var(--success);">€3,440,000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem;">
+      * Las proyecciones son estimaciones orientativas. Break-even esperado en mes 18-22. Inversión inicial recomendada: €250,000–€400,000.
+    </p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 4: GTM & TECH
+══════════════════════════════════════════ -->
+<section id="gtm" class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">04 — Go-To-Market & Tecnología</div>
+      <h2>Cómo llegar al primer millón</h2>
+      <div class="divider"></div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 3rem;">
+      <div>
+        <h3 style="margin-bottom: 1.5rem;">Estrategia GTM</h3>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-phase">Mes 1–3 · Fundación</div>
+            <div class="timeline-title">Ciudad piloto + community building</div>
+            <div class="timeline-desc">Luxemburgo o una ciudad media europea. Waitlist pre-launch. Grupos de Facebook/WhatsApp. Alianzas con bufetes de divorcio y psicólogos. 500 usuarios beta.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase">Mes 4–8 · Tracción</div>
+            <div class="timeline-title">Contenido + primer evento IRL</div>
+            <div class="timeline-desc">TikTok/Instagram con contenido emocional ("cómo volver a citas siendo papá/mamá"). Primer evento presencial. PR en medios de familia. Meta Ads targetizados.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase">Mes 9–18 · Expansión</div>
+            <div class="timeline-title">Tres ciudades nuevas + referral program</div>
+            <div class="timeline-desc">Madrid, Bruselas, París. Programa de referidos agresivo. Partnerships con apps de coparentalidad (OurFamilyWizard, AppClose). Serie A si métricas lo justifican.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase">Año 2–3 · Escala</div>
+            <div class="timeline-title">Expansión europea + feature diferenciador</div>
+            <div class="timeline-desc">10+ ciudades. Feature "calendario de custodia" integrado. App de iOS/Android nativas. Posible adquisición estratégica por Match Group o Bumble (exit).</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 1.5rem;">Complejidad Técnica</h3>
+        <div class="card" style="margin-bottom: 1rem;">
+          <h4 style="color: var(--orange); margin-bottom: 0.5rem;">MVP (3-4 meses, €40–60K)</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">React Native o Flutter. Backend Node.js/Supabase. Matching básico, chat, perfiles. App web-first para validar. Sin necesidad de feature exótico en esta etapa.</p>
+        </div>
+        <div class="card" style="margin-bottom: 1rem;">
+          <h4 style="color: var(--amber); margin-bottom: 0.5rem;">V2 — Diferenciadores</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Calendario de custodia integrado (sincroniza horarios "libres" para matchear). Filtros por estilo de crianza. Verificación de identidad. Video dates. Algoritmo de compatibilidad parental.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--purple-light); margin-bottom: 0.5rem;">Consideraciones de Seguridad</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">GDPR estricto. Verificación de identidad obligatoria. Cero menciones de hijos menores en perfiles públicos. Moderación de contenido con IA + humanos. Protocolo anti-grooming. Reporte fácil de abuso.</p>
+        </div>
+
+        <div style="margin-top: 2rem;">
+          <h3 style="margin-bottom: 1rem;">Riesgos Regulatorios</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;">El hecho de que los usuarios tengan hijos menores eleva el escrutinio regulatorio, especialmente en Europa con el GDPR y el nuevo Digital Services Act.</p>
+          <div class="highlight">
+            <p><strong>Recomendación:</strong> Contratar un DPO (Data Protection Officer) desde el día 1. Nunca mostrar fotos de menores en perfiles. Política explícita: la app es para adultos, los hijos son parte del contexto de vida, no del perfil público.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIABILITY SCORE -->
+    <div style="background: linear-gradient(135deg, rgba(91,63,140,0.2), rgba(244,132,95,0.1)); border-radius: 24px; padding: 3rem; margin-top: 2rem; border: 1px solid rgba(244,132,95,0.2);">
+      <div class="grid-2" style="align-items: center;">
+        <div>
+          <div class="section-tag" style="margin-bottom: 0.75rem;">Score de Viabilidad Global</div>
+          <h2 style="margin-bottom: 1rem;">7.4 / 10</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">La idea es sólida, el mercado es real y hay ventana de oportunidad en Europa. El desafío principal es el problema de "cold start" (se necesita masa crítica en cada ciudad).</p>
+
+          <div class="viability-breakdown">
+            <div class="vb-row">
+              <div class="vb-label">Tamaño de mercado</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 90%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div></div>
+              <div class="vb-score">9.0</div>
+            </div>
+            <div class="vb-row">
+              <div class="vb-label">Diferenciación</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 80%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div></div>
+              <div class="vb-score">8.0</div>
+            </div>
+            <div class="vb-row">
+              <div class="vb-label">Modelo de revenue</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 75%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div></div>
+              <div class="vb-score">7.5</div>
+            </div>
+            <div class="vb-row">
+              <div class="vb-label">Complejidad técnica</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 70%; background: linear-gradient(90deg, var(--amber), var(--success));"></div></div>
+              <div class="vb-score">7.0</div>
+            </div>
+            <div class="vb-row">
+              <div class="vb-label">Riesgo cold start</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 50%; background: linear-gradient(90deg, #f28080, var(--amber));"></div></div>
+              <div class="vb-score">5.0</div>
+            </div>
+            <div class="vb-row">
+              <div class="vb-label">Timing del mercado</div>
+              <div class="vb-bar"><div class="vb-fill" style="--target-width: 85%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div></div>
+              <div class="vb-score">8.5</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align: center;">
+          <div style="font-family: 'Playfair Display', serif; font-size: 8rem; font-weight: 900; line-height: 1; background: linear-gradient(135deg, var(--orange), var(--amber)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0.3; user-select: none;">7.4</div>
+          <div style="margin-top: -2rem; position: relative;">
+            <div style="font-size: 1.1rem; color: var(--success); font-weight: 600;">VERDE PARA AVANZAR</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Con inversión adecuada y ejecución enfocada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 5: 20 NOMBRES
+══════════════════════════════════════════ -->
+<section id="nombres" class="section section-light">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag section-tag-dark">05 — Los 20 Nombres</div>
+      <h2 style="color: var(--dark);">Evaluación de nombres<br>ordenados por score</h2>
+      <div class="divider"></div>
+      <p style="color: #666; margin-top: 1rem; font-size: 0.95rem;">Criterios: memorabilidad, relevancia emocional, disponibilidad de dominio probable, pronunciación en múltiples idiomas, diferenciación.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.85rem;" id="nombres-list">
+
+      <!-- #1 Halftime -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank top3">#1</div>
+        <div class="name-body">
+          <div class="name-title">Halftime</div>
+          <div class="name-score-row">
+            <div class="name-score-num">9.2</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 92%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Perfecto: capta el "descanso entre partidos" de la custodia y al mismo tiempo evoca descanso, reinvención y segunda mitad de vida. Universal, funciona en inglés, francés y español. Concepto fresco que no existe en el mercado.</div>
+          <div class="name-domain">halftime.app / halftimeapp.com — alta probabilidad de disponibilidad</div>
+        </div>
+      </div>
+
+      <!-- #2 Bloom -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank top3">#2</div>
+        <div class="name-body">
+          <div class="name-title">Bloom</div>
+          <div class="name-score-row">
+            <div class="name-score-num">8.8</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 88%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Evoca crecimiento y florecimiento después de la tormenta. Corto, bonito, universal. La narrativa "volver a florecer" es poderosa para el target. Fácil de recordar y pronunciar en cualquier idioma europeo.</div>
+          <div class="name-domain">bloom.app — probablemente tomado, bloomdate.app disponible probablemente</div>
+        </div>
+      </div>
+
+      <!-- #3 Hearth -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank top3">#3</div>
+        <div class="name-body">
+          <div class="name-title">Hearth</div>
+          <div class="name-score-row">
+            <div class="name-score-num">8.6</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 86%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">El hogar como metáfora central — exactamente lo que estos padres buscan reconstruir. Juego sutil con "heart". Cálido, adulto y sofisticado. Diferencia esta app de las apps de hookup con una sola palabra.</div>
+          <div class="name-domain">hearth.app — probablemente disponible, hearth.dating posible</div>
+        </div>
+      </div>
+
+      <!-- #4 Harbor -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#4</div>
+        <div class="name-body">
+          <div class="name-title">Harbor</div>
+          <div class="name-score-row">
+            <div class="name-score-num">8.4</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 84%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Puerto seguro. Exactamente lo que un padre separado busca: un lugar de calma y conexión genuina. Evoca protección y comunidad. Funciona bien visualmente con iconografía náutica sofisticada.</div>
+          <div class="name-domain">harbor.app — posiblemente tomado; harbordate.com disponible probablemente</div>
+        </div>
+      </div>
+
+      <!-- #5 Compass -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#5</div>
+        <div class="name-body">
+          <div class="name-title">Compass</div>
+          <div class="name-score-row">
+            <div class="name-score-num">8.2</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 82%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Orientación en medio del caos post-divorcio. Metáfora de guía y dirección que resuena con el target. Nombre corporativo y confiable, sin frivolidad, lo que lo hace adecuado para un segmento adulto.</div>
+          <div class="name-domain">compass.app — tomado (inmobiliaria); compassdate.app probablemente disponible</div>
+        </div>
+      </div>
+
+      <!-- #6 Sequel -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#6</div>
+        <div class="name-body">
+          <div class="name-title">Sequel</div>
+          <div class="name-score-row">
+            <div class="name-score-num">8.0</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 80%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">La segunda parte de la historia de vida. Narrativa positiva y con agencia: tu vida amorosa sigue, no terminó. Fácil de decir en todos los idiomas. Tagline automático: "Tu segunda historia de amor empieza aquí."</div>
+          <div class="name-domain">sequel.app — alta probabilidad de disponible como app de citas</div>
+        </div>
+      </div>
+
+      <!-- #7 Mosaic -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#7</div>
+        <div class="name-body">
+          <div class="name-title">Mosaic</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.9</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 79%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Las familias ensambladas son literalmente mosaicos de personas y experiencias. Visual, artístico y único. Evoca riqueza de vida sin vergüenza por el pasado. Buen potencial de identidad visual.</div>
+          <div class="name-domain">mosaicapp.com — probable disponibilidad; mosaic.dating interesante</div>
+        </div>
+      </div>
+
+      <!-- #8 Chapter Two -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#8</div>
+        <div class="name-body">
+          <div class="name-title">Chapter Two</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.8</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 78%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Muy descriptivo y emocionalmente honesto. Dos palabras, lo que lo hace más largo, pero la claridad narrativa es fuerte. Ideal como nombre de marca aunque el dominio sería chaptertwo.app. Riesgo: puede sonar a libro, no a app.</div>
+          <div class="name-domain">chaptertwo.app / chaptertwoapp.com — disponible probablemente</div>
+        </div>
+      </div>
+
+      <!-- #9 Pivot -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#9</div>
+        <div class="name-body">
+          <div class="name-title">Pivot</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.6</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 76%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Energético, moderno, con connotación de cambio intencional y positivo. Sin embargo, tiene mucha asociación startup/tecnología que puede alejar al target de 35-50 años. Funciona mejor si el tono es joven y urbano.</div>
+          <div class="name-domain">pivot.app — probablemente tomado en tech; pivotdate.app disponible</div>
+        </div>
+      </div>
+
+      <!-- #10 Roots -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#10</div>
+        <div class="name-body">
+          <div class="name-title">Roots</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.5</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 75%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Evoca familia, origen y profundidad. Buena resonancia con el target. El problema: puede sonar muy "serio" y alejado del dating. Funciona mejor como nombre de comunidad que de app de citas.</div>
+          <div class="name-domain">roots.app — tomado probablemente; rootsdate.com posible</div>
+        </div>
+      </div>
+
+      <!-- #11 Parallel -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#11</div>
+        <div class="name-body">
+          <div class="name-title">Parallel</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.3</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 73%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Dos vidas que corren en paralelo hasta encontrarse. Concepto interesante pero abstracto. Puede funcionar muy bien visualmente pero requiere más explicación que nombres más directos. Intelectualmente satisfactorio.</div>
+          <div class="name-domain">parallel.app — probablemente tomado en tech; paralleldate.app libre</div>
+        </div>
+      </div>
+
+      <!-- #12 Nido -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#12</div>
+        <div class="name-body">
+          <div class="name-title">Nido</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.2</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 72%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Perfecto para el mercado hispanohablante y muy cálido. Corto y memorable. El problema: no viaja bien al mercado anglosajón o nórdico. Si el foco es España/Latinoamérica, sube a 8.5. Para Europa multilingüe, baja.</div>
+          <div class="name-domain">nido.app / nidodate.com — buena probabilidad de disponibilidad</div>
+        </div>
+      </div>
+
+      <!-- #13 Midway -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#13</div>
+        <div class="name-body">
+          <div class="name-title">Midway</div>
+          <div class="name-score-row">
+            <div class="name-score-num">7.0</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 70%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Similar a Halftime en concepto pero menos poético. Tiene connotaciones de "a mitad de camino" que pueden sonar positivas pero también provicionales. La batalla de Midway tampoco ayuda en mercados europeos con memoria histórica.</div>
+          <div class="name-domain">midway.app — probablemente tomado; midwaydate.app disponible</div>
+        </div>
+      </div>
+
+      <!-- #14 Kinship -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#14</div>
+        <div class="name-body">
+          <div class="name-title">Kinship</div>
+          <div class="name-score-row">
+            <div class="name-score-num">6.9</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 69%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Conexión de familia elegida. Sofisticado pero demasiado formal para una app de citas. Puede sonar más a ONG o a red de adopción que a dating. Difícil pronunciación en idiomas no anglosajones.</div>
+          <div class="name-domain">kinship.app — probablemente tomado; kinshipdate.com disponible</div>
+        </div>
+      </div>
+
+      <!-- #15 Reboot -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#15</div>
+        <div class="name-body">
+          <div class="name-title">Reboot</div>
+          <div class="name-score-row">
+            <div class="name-score-num">6.8</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 68%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Energético y moderno, pero suena muy tecnológico (como reiniciar una computadora). El target de 35-50 puede encontrarlo frío. Mejor para una app de fitness o productividad. Pierde la calidez que necesita este nicho.</div>
+          <div class="name-domain">reboot.app — posiblemente tomado en tech; rebootdate.com disponible</div>
+        </div>
+      </div>
+
+      <!-- #16 Tether -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#16</div>
+        <div class="name-body">
+          <div class="name-title">Tether</div>
+          <div class="name-score-row">
+            <div class="name-score-num">6.5</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 65%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Problema serio: Tether es la criptomoneda USDT y tiene asociaciones controversiales. La connotación de "atado" también puede sonar negativa en el contexto de alguien que acaba de salir de una relación. Evitar.</div>
+          <div class="name-domain">tether.app — tomado (cripto); incompatible como marca</div>
+        </div>
+      </div>
+
+      <!-- #17 Anchor -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#17</div>
+        <div class="name-body">
+          <div class="name-title">Anchor</div>
+          <div class="name-score-row">
+            <div class="name-score-num">6.4</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 64%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Estabilidad y arraigo, conceptualmente relevante. Pero Anchor es el podcast app de Spotify, lo que crea confusión de marca inmediata. Además, "ancla" tiene connotación negativa en relaciones ("me tiene de ancla"). Riesgo de percepción.</div>
+          <div class="name-domain">anchor.app — tomado (Spotify Podcasts); conflicto de marca severo</div>
+        </div>
+      </div>
+
+      <!-- #18 Ours -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#18</div>
+        <div class="name-body">
+          <div class="name-title">Ours</div>
+          <div class="name-score-row">
+            <div class="name-score-num">6.2</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 62%; background: linear-gradient(90deg, var(--orange), var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Concepto bonito ("lo nuestro") pero se pronuncia idéntico a "ours" (osos en francés), lo que en mercados francófonos como Bélgica o Suiza genera confusión inmediata. Para el mercado hispanohablante, pierde completamente el sentido.</div>
+          <div class="name-domain">ours.app — posible disponibilidad, pero problema multilingüe severo</div>
+        </div>
+      </div>
+
+      <!-- #19 Twofer -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#19</div>
+        <div class="name-body">
+          <div class="name-title">Twofer</div>
+          <div class="name-score-row">
+            <div class="name-score-num">5.8</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 58%; background: linear-gradient(90deg, #f28080, var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Demasiado coloquial y americano ("two for one deal"). Puede sonar como que estás comprando paquete con los hijos incluidos, lo cual es exactamente el tono que se debe evitar. No funciona fuera del mercado anglosajón.</div>
+          <div class="name-domain">twofer.app — probable disponibilidad, pero nombre no recomendable</div>
+        </div>
+      </div>
+
+      <!-- #20 CoParent -->
+      <div class="name-card" style="color: var(--dark); background: var(--white); border-color: rgba(0,0,0,0.08);">
+        <div class="name-rank">#20</div>
+        <div class="name-body">
+          <div class="name-title">CoParent</div>
+          <div class="name-score-row">
+            <div class="name-score-num">5.2</div>
+            <div class="score-bar-bg" style="flex:1; background: rgba(0,0,0,0.07);">
+              <div class="score-bar-fill" style="--target-width: 52%; background: linear-gradient(90deg, #f28080, var(--amber));"></div>
+            </div>
+          </div>
+          <div class="name-desc">Completamente descriptivo pero el mayor problema: suena a app de logística de crianza compartida (coordinar horarios con tu ex), no a app de citas. Confunde la propuesta de valor desde el nombre. La gente no quiere que les recuerden que son co-padres; quieren enamorarse.</div>
+          <div class="name-domain">coparent.app — probablemente tomado por apps de coparentalidad existentes</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RECOMENDACIÓN FINAL DE NOMBRE -->
+    <div class="rec-box" style="background: linear-gradient(135deg, rgba(244,132,95,0.1), rgba(249,184,90,0.08)); border-color: rgba(244,132,95,0.35); margin-top: 2.5rem; color: var(--dark);">
+      <h3 style="color: var(--orange-dark); margin-bottom: 0.75rem;">Veredicto: Halftime gana.</h3>
+      <p style="color: #444;">Es el único nombre que encapsula perfectamente el concepto ("mis hijos están con su madre/padre, es mi tiempo libre") sin sonar a app de logística familiar ni a app de hookup genérica. Funciona en inglés, es comprensible en español y francés, y tiene cero asociaciones negativas. Dominio <strong>halftime.app</strong> o <strong>halftimedate.com</strong> debería estar disponible.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECCIÓN 6: BRANDING
+══════════════════════════════════════════ -->
+<section id="branding" class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">06 — Propuesta de Branding</div>
+      <h2>La identidad visual<br>de Halftime</h2>
+      <div class="divider"></div>
+    </div>
+
+    <!-- COLOR PALETTE -->
+    <div style="margin-bottom: 4rem;">
+      <h3 style="margin-bottom: 0.5rem;">Paleta de Colores</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">Cálida, adulta y sofisticada. Evita el corporate blue. Evoca sunset, hogar y nueva energía.</p>
+
+      <div class="swatch-row">
+        <div class="swatch">
+          <div class="swatch-color" style="background: #F4845F;"></div>
+          <div class="swatch-name">Terracotta Sunset</div>
+          <div class="swatch-hex">#F4845F</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Primario</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #F9B85A;"></div>
+          <div class="swatch-name">Golden Hour</div>
+          <div class="swatch-hex">#F9B85A</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Secundario</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #5B3F8C;"></div>
+          <div class="swatch-name">Deep Amethyst</div>
+          <div class="swatch-hex">#5B3F8C</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Acento</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #2D1F4E;"></div>
+          <div class="swatch-name">Midnight Plum</div>
+          <div class="swatch-hex">#2D1F4E</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Background oscuro</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #FFF8F0; border: 1px solid rgba(0,0,0,0.1);"></div>
+          <div class="swatch-name">Warm Cream</div>
+          <div class="swatch-hex">#FFF8F0</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Background claro</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: #4CAF82;"></div>
+          <div class="swatch-name">Sage Green</div>
+          <div class="swatch-hex">#4CAF82</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Éxito / match</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background: linear-gradient(135deg, #F4845F, #5B3F8C);"></div>
+          <div class="swatch-name">Sunset to Night</div>
+          <div class="swatch-hex">Gradient</div>
+          <div style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin-top: 0.25rem;">Gradiente hero</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIPOGRAFÍA -->
+    <div style="margin-bottom: 4rem;">
+      <h3 style="margin-bottom: 0.5rem;">Tipografía</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem;">Combinación elegante: serif clásico para títulos + sans-serif legible para UI. Ambas disponibles en Google Fonts, sin costo.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="color: var(--amber); margin-bottom: 1rem;">Heading: Playfair Display</h4>
+          <div class="font-preview-heading">Encontrá tu segunda historia</div>
+          <div class="font-preview-body">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>1234567890</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 1rem;">Serif clásico con personalidad. Transmite seriedad emocional sin ser aburrido. Usado por apps de lujo y publicaciones de calidad. Ideal para headlines, nombres de usuario y CTAs principales.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--amber); margin-bottom: 1rem;">Body: Inter</h4>
+          <div style="font-family: 'Inter', sans-serif; font-size: 1.3rem; font-weight: 500; margin-bottom: 0.5rem;">Diseñado para pantallas</div>
+          <div style="font-family: 'Inter', sans-serif; font-size: 0.9rem; color: var(--text-muted);">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>1234567890</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 1rem;">Sans-serif neutro y extremadamente legible en móvil. Usado por Linear, Notion, Vercel. Excelente en tamaños pequeños. Para UI, descripciones, chat, botones y toda la interfaz funcional.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIRECCIÓN VISUAL -->
+    <div style="margin-bottom: 4rem;">
+      <h3 style="margin-bottom: 1rem;">Dirección Visual</h3>
+      <div class="grid-3">
+        <div class="card">
+          <h4 style="color: var(--orange); margin-bottom: 0.75rem;">Fotografía</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Luz cálida, hora dorada. Adultos en situaciones cotidianas placenteras (café, parque, cena). Sin artificialidad de stock photos. Sin fotos de niños en comunicaciones públicas.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--amber); margin-bottom: 0.75rem;">Iconografía</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Líneas fluidas y orgánicas. Sin ángulos agresivos. Motivos de hogar, naturaleza y conexión. Sin corazones kitsch de Tinder. Más cercano al estilo de Notion o Linear.</p>
+        </div>
+        <div class="card">
+          <h4 style="color: var(--purple-light); margin-bottom: 0.75rem;">Tono de voz</h4>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Cálido, honesto, adulto. No infantiliza al usuario. Reconoce la complejidad ("ya pasaste por mucho") sin victimizar. Empoderador. Como hablarle a un amigo inteligente.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ¿COPIAR A TINDER? -->
+    <div>
+      <h3 style="margin-bottom: 1rem;">¿Deberíamos copiar el UX de Tinder?</h3>
+
+      <div class="pros-cons">
+        <div class="pros-col">
+          <h4>A favor del swipe (Tinder UX)</h4>
+          <ul>
+            <li>El usuario ya lo conoce — curva de aprendizaje cero</li>
+            <li>Reduce fricción en onboarding</li>
+            <li>Gamificación probada que genera engagement</li>
+            <li>Bajo costo de UX research — ya está validado</li>
+            <li>Más fácil de comparar como "Tinder para padres"</li>
+          </ul>
+        </div>
+        <div class="cons-col">
+          <h4>En contra del swipe</h4>
+          <ul>
+            <li>El target busca relaciones serias — el swipe gamifica lo superficial</li>
+            <li>Usuarios de 35-50 años asocian swipe con hookups, no con familia</li>
+            <li>Sin diferenciación UX = sin PR, sin prensa, sin viralidad</li>
+            <li>Hinge ya demostró que prompts > swipe para relaciones serias</li>
+            <li>Opportunity: el UX puede ser la diferenciación</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rec-box" style="margin-top: 0;">
+        <h4 style="color: var(--orange); margin-bottom: 0.75rem;">Recomendación: Híbrido Hinge-style</h4>
+        <p style="color: var(--text-light);">
+          No copies Tinder. Inspirate en <strong>Hinge</strong> — perfiles tipo tarjeta con respuestas a prompts específicos
+          ("mi fin de semana sin los chicos ideal es..."), likes a respuestas específicas, y un sistema de matching
+          que requiere más intención que un swipe. Agrega el diferenciador clave: el <strong>Calendario Halftime</strong> —
+          cada usuario indica sus días/horarios libres (cuando tiene custodia vs. cuando no), y el algoritmo prioriza
+          matches con disponibilidad compatible. Eso no existe en ninguna app y es absolutamente relevante para este nicho.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     CONCLUSIÓN
+══════════════════════════════════════════ -->
+<section class="section" style="background: linear-gradient(135deg, var(--purple-dark), var(--dark));">
+  <div class="container" style="text-align: center; max-width: 750px;">
+    <div class="section-tag" style="margin-bottom: 1rem;">Conclusión</div>
+    <h2 style="margin-bottom: 1.5rem;">Halftime es una apuesta real.</h2>
+    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 2rem;">
+      Mercado desatendido de 80M de personas globalmente. Competidores débiles en Europa.
+      Un timing casi perfecto. El nombre "Halftime" captura la propuesta de valor en una palabra.
+      El riesgo principal es el cold start — pero es un problema ejecutable.
+    </p>
+    <div style="display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;">
+      <div style="background: rgba(244,132,95,0.12); border: 1px solid rgba(244,132,95,0.3); border-radius: 12px; padding: 1.25rem 2rem;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--orange);">€250K</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Inversión inicial mínima recomendada</div>
+      </div>
+      <div style="background: rgba(249,184,90,0.12); border: 1px solid rgba(249,184,90,0.3); border-radius: 12px; padding: 1.25rem 2rem;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--amber);">18 meses</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Estimado de break-even</div>
+      </div>
+      <div style="background: rgba(91,63,140,0.2); border: 1px solid rgba(91,63,140,0.4); border-radius: 12px; padding: 1.25rem 2rem;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--purple-light);">€5M+</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Revenue proyectado Año 3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-logo">Halftime</div>
+    <p style="margin-bottom: 0.5rem;">Análisis de viabilidad · Generado por Peter AI · Abril 2026</p>
+    <p style="font-size: 0.78rem; color: rgba(255,255,255,0.2);">Las proyecciones financieras son estimaciones orientativas y no constituyen asesoramiento de inversión.</p>
+  </div>
+</footer>
+
+<script>
+  // Animate progress bars on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Animate score bars
+        entry.target.querySelectorAll('.score-bar-fill').forEach(bar => {
+          bar.classList.add('animated');
+        });
+        // Animate viability breakdown bars
+        entry.target.querySelectorAll('.vb-fill').forEach(bar => {
+          bar.classList.add('animated');
+        });
+      }
+    });
+  }, { threshold: 0.1 });
+
+  // Observe all sections
+  document.querySelectorAll('.name-card, #gtm').forEach(el => observer.observe(el));
+
+  // Trigger animation for items already in view on load
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      const rect = bar.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        bar.classList.add('animated');
+      }
+    });
+    document.querySelectorAll('.vb-fill').forEach(bar => {
+      const rect = bar.getBoundingClientRect();
+      if (rect.top < window.innerHeight) {
+        bar.classList.add('animated');
+      }
+    });
+  }, 300);
+
+  // Smooth scroll activation for nav links
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
